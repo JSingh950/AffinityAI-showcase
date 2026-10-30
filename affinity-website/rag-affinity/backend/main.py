@@ -1,3 +1,8 @@
+import os
+os.environ.setdefault("HF_HOME", "/tmp/huggingface")
+os.environ.setdefault("FASTEMBED_CACHE_PATH", "/tmp/fastembed_cache")
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
