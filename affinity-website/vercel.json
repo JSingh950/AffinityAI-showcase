@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/studio",
+      "destination": "https://studio.affinity-us.com",
+      "permanent": false
+    },
+    {
+      "source": "/studio/:path*",
+      "destination": "https://studio.affinity-us.com/:path*",
+      "permanent": false
+    }
+  ]
+}
