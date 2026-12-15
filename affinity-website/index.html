@@ -11,7 +11,7 @@
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; cursor: default !important; }
         a, button, [role="button"] { cursor: pointer !important; }
@@ -250,102 +250,51 @@
         }
     </style>
     <link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/showcase.css">
+<script src="/js/showcase.js"></script>
+<link rel="stylesheet" href="/css/home-journey.css">
+<script src="/js/home-journey.js" defer></script>
 </head>
-<body>
+<body class="showcase showcase-home">
     <div class="progress-track" aria-hidden="true">
         <span id="scroll-progress"></span>
     </div>
 
     <!-- ===== SHARED SITE HEADER · keep identical on every page (styled by /css/header.css) ===== -->
     <nav class="site-nav" id="nav" aria-label="Main navigation">
-      <a class="brand" href="/index.html">AFFINITY</a>
-      <div class="nav-links">
-        <a href="/pages/ai.html">AI</a>
-        <span aria-hidden="true">·</span>
-        <a href="/pages/gaia.html">GAIA</a>
-        <span aria-hidden="true">·</span>
-        <a href="/pages/3dc.html">3DC</a>
-      </div>
-    </nav>
+  <a class="brand" href="/index.html">AFFINITY</a>
+  <div class="nav-links">
+    <a href="/pages/ai.html">AI</a>
+    <a href="/pages/gaia.html">GAIA</a>
+    <a href="/pages/3dc.html">3DC</a>
+  </div>
+</nav>
 
     <main>
-        <section class="scroll-shell" id="hero">
-            <div class="scroll-shell-sticky">
-                <div class="hero-visuals" aria-hidden="true">
-                    <div class="hero-grad"></div>
-                    <div class="hero-circle"></div>
-                    <div class="hero-wave"></div>
-                </div>
-
-                <div class="canvas-stack">
-                    <canvas id="loop-canvas" aria-label="3D affinity loop"></canvas>
-                </div>
-
-                <div class="hero-wordmark" id="hero-wordmark" aria-hidden="true">
-                    <span class="hero-wordmark-text">AFFINITY</span>
-                    <span class="hero-wordmark-sub">A new standard for AI.</span>
-                    <div class="hero-cta-row">
-                        <a class="hero-btn ai" href="pages/ai.html">AI</a>
-                        <a class="hero-btn gaia" href="pages/gaia.html">Gaia</a>
-                        <a class="hero-btn tdc" href="pages/3dc.html">3DC</a>
-                    </div>
-                </div>
-
-                <div class="panel-layer" id="panel-layer">
-                    <article class="panel" data-panel-index="0">
-                        <div class="hero-main-content">
-                            <p class="panel-label">01</p>
-                            <h2>An Artificial Intelligence Model that never touches the internet.</h2>
-                            <hr class="panel-rule">
-                            <p>Affinity helps companies stay current with the latest AI tools — optimizing your business to the ever-changing landscape so you can go head-to-head with industry giants and their millions in funding.</p>
-                            <div class="hero-badges">
-                                <span>AI TOOLS</span>
-                                <span>AUTOMATION</span>
-                                <span>GROWTH</span>
-                            </div>
-                            <div class="hero-actions">
-                                <a class="cta-button" href="pages/ai.html">Explore Affinity AI →</a>
-                                <a class="cta-button ghost" href="pages/gaia.html">See Affinity Gaia</a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="panel" data-panel-index="1">
-                        <p class="panel-label">02</p>
-                        <h2>The Natural Habitat for Massive RAG Libraries</h2>
-                        <hr class="panel-rule">
-                        <p>Imagine a building-wide personal assistant with deep, instant knowledge of every client, every file, every case. Affinity Gaia is purpose-built to ingest and reason over enormous retrieval-augmented generation libraries — turning your organization's entire knowledge base into a single, queryable intelligence that works for everyone, all at once.</p>
-                    </article>
-
-
-                    <article class="panel" data-panel-index="4">
-                        <p class="panel-label">The Team</p>
-                        <h2>Six Builders. One Vision.</h2>
-                        <hr class="panel-rule">
-                        <p>Affinity is built by a founding team combining AI engineering and business automation — two divisions, one mission: giving your business the edge it deserves.</p>
-                    </article>
-                </div>
-
-                <div class="panel-dots" aria-hidden="true" id="panel-dots"></div>
-                <div class="scroll-hint" aria-hidden="true">SCROLL</div>
+        <section class="home-journey" data-opening id="hero" aria-label="Affinity canyon journey">
+          <div class="home-journey__stage">
+            <video class="home-journey__film" poster="/assets/showcase/opening-reference-plate.png"
+                data-source="/assets/showcase/affinity-single-space-1080p.mp4" preload="auto" muted playsinline aria-hidden="true"></video>
+            <canvas class="home-journey__motion" aria-hidden="true"></canvas>
+            <img class="home-journey__plate" src="/assets/showcase/opening-reference-plate.png" alt="" fetchpriority="high">
+            <nav class="home-journey__shortcuts" aria-label="Product shortcuts">
+              <a href="/pages/ai.html">AI</a><a href="/pages/gaia.html">GAIA</a><a href="/pages/3dc.html">3DC</a>
+            </nav>
+            <div class="home-journey__intro">
+              <h1>A new standard for AI.</h1>
+              <p>Custom intelligence systems and 3D scan tools.</p>
+              <a class="home-journey__jump" href="#divisions">Explore Affinity</a>
             </div>
+            <span class="home-journey__cue">Scroll to explore</span>
+            <nav id="journey-products" class="home-journey__products" aria-label="Explore Affinity products">
+              <a href="pages/ai.html"><span class="home-journey__product-label">Affinity AI<small>Custom intelligence systems</small></span></a>
+              <a href="pages/gaia.html"><span class="home-journey__product-label">Affinity Gaia<small>On-premise AI</small></span></a>
+              <a href="pages/3dc.html"><span class="home-journey__product-label">3Deconstructor<small>3D scan tools</small></span></a>
+            </nav>
+          </div>
         </section>
 
         <div class="page-content">
-            <section class="section section-build" id="what-we-build">
-                <div class="build-layout">
-                    <div class="build-left">
-                        <p class="build-number">02</p>
-                        <h2>Our Mission.</h2>
-                    </div>
-                    <div class="build-right">
-                        <article class="build-card reveal">
-                            <p>Affinity exists to close the gap between businesses and their growth — using intelligence to expose what's broken, and presence to build what lasts.</p>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
             <section class="section-divisions" id="divisions">
                 <div class="divisions-heading reveal">
                     <h2>Two Divisions. One Mission.</h2>
@@ -378,6 +327,46 @@
                 </div>
             </section>
 
+            <div class="chapter-notes showcase-shell">
+              <article class="showcase-note">
+                        <div class="hero-main-content">
+                            <p class="panel-label">01</p>
+                            <h2>An Artificial Intelligence Model that never touches the internet.</h2>
+                            <hr class="panel-rule">
+
+                            <div class="hero-badges">
+                                <span>AI TOOLS</span>
+                                <span>AUTOMATION</span>
+                                <span>GROWTH</span>
+                            </div>
+                            <div class="hero-actions">
+                                <a class="cta-button" href="pages/ai.html">Explore Affinity AI →</a>
+                                <a class="cta-button ghost" href="pages/gaia.html">See Affinity Gaia</a>
+                            </div>
+                        </div>
+                    </article>
+              <article class="showcase-note">
+                        <p class="panel-label">02</p>
+                        <h2>The Natural Habitat for Massive RAG Libraries</h2>
+                        <hr class="panel-rule">
+                        <p>Imagine a building-wide personal assistant with deep, instant knowledge of every client, every file, every case. Affinity Gaia is purpose-built to ingest and reason over enormous retrieval-augmented generation libraries — turning your organization's entire knowledge base into a single, queryable intelligence that works for everyone, all at once.</p>
+                    </article>
+            </div>
+
+            <section class="section section-build" id="what-we-build">
+                <div class="build-layout">
+                    <div class="build-left">
+                        <p class="build-number">02</p>
+                        <h2>Our Mission.</h2>
+                    </div>
+                    <div class="build-right">
+                        <article class="build-card reveal">
+                            <p>Affinity exists to close the gap between businesses and their growth — using intelligence to expose what's broken, and presence to build what lasts.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
             <section class="section-vision" id="vision">
                 <div class="vision-ghost" aria-hidden="true">001</div>
                 <h2 class="reveal">Built to<br>Compete.</h2>
@@ -402,6 +391,12 @@
                 <div class="section-team">
                     <p class="team-label reveal">// the team</p>
                     <h2 class="team-head reveal">The People<br>Behind Affinity.</h2>
+                    <article class="showcase-note">
+                        <p class="panel-label">The Team</p>
+                        <h2>Six Builders. One Vision.</h2>
+                        <hr class="panel-rule">
+                        <p>Affinity is built by a founding team combining AI engineering and business automation — two divisions, one mission: giving your business the edge it deserves.</p>
+                    </article>
                     <div class="team-grid">
                         <article class="team-card reveal">
                             <p class="team-card-name">Cian Joseph</p>
@@ -454,101 +449,14 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-    // ─────────────────────────────────────────────────────────────────
-    //  SCROLL TIMING CONSTANTS
-    // ─────────────────────────────────────────────────────────────────
-    const WORDMARK_VH  = 60;
-    const PANEL_VH     = 60;
-    const PANEL_COUNT  = 3;
-
-    const PANELS     = [...document.querySelectorAll('.panel')];
-    const wordmark   = document.getElementById('hero-wordmark');
-    const dotsWrap   = document.getElementById('panel-dots');
     const progressEl = document.getElementById('scroll-progress');
-
-    let currentPanel = -1;
-    let counterDone  = false;
-
-    // Build dots
-    PANELS.forEach(() => {
-        const d = document.createElement('span');
-        d.className = 'panel-dot';
-        dotsWrap.appendChild(d);
-    });
-    const DOTS = [...dotsWrap.querySelectorAll('.panel-dot')];
-
-    function showPanel(index) {
-        if (index === currentPanel) return;
-        if (currentPanel >= 0 && currentPanel < PANEL_COUNT) {
-            PANELS[currentPanel].classList.remove('active');
-            PANELS[currentPanel].classList.add('exiting');
-            const prev = currentPanel;
-            setTimeout(() => PANELS[prev] && PANELS[prev].classList.remove('exiting'), 350);
-        }
-        currentPanel = index;
-        if (index >= 0 && index < PANEL_COUNT) {
-            PANELS[index].classList.add('active');
-            DOTS.forEach((d, i) => d.classList.toggle('active', i === index));
-            if (index === 3 && !counterDone) { counterDone = true; animateCounter(); }
-        } else {
-            PANELS.forEach(p => p.classList.remove('active', 'exiting'));
-            DOTS.forEach(d => d.classList.remove('active'));
-        }
+    function updateProgress() {
+        const range = document.documentElement.scrollHeight - innerHeight;
+        progressEl.style.width = (range > 0 ? scrollY / range * 100 : 0) + '%';
     }
-
-    function animateCounter() {
-        const el = document.getElementById('coverage-counter');
-        if (!el) return;
-        const target = 85, duration = 1400;
-        const start = performance.now();
-        (function step(ts) {
-            const t = Math.min((ts - start) / duration, 1);
-            el.textContent = Math.round((1 - Math.pow(1 - t, 3)) * target);
-            if (t < 1) requestAnimationFrame(step);
-        })(performance.now());
-    }
-
-    function clamp(value, min, max) {
-        return Math.min(Math.max(value, min), max);
-    }
-
-    function onScroll() {
-        const pageMax = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-        progressEl.style.width = (window.scrollY / pageMax * 100) + '%';
-
-        const shell      = document.getElementById('hero');
-        const scrolledPx = -shell.getBoundingClientRect().top;
-        const shellRange = shell.offsetHeight - window.innerHeight;
-
-        if (scrolledPx <= 0) {
-            wordmark.classList.remove('hidden');
-            wordmark.style.opacity   = '';
-            wordmark.style.transform = '';
-            if (currentPanel !== -1) showPanel(-1);
-            return;
-        }
-        if (scrolledPx >= shellRange) return;
-
-        const scrolledVh = scrolledPx * 100 / window.innerHeight;
-
-        if (scrolledVh < WORDMARK_VH) {
-            const t = scrolledVh / WORDMARK_VH;
-            wordmark.style.opacity   = String(1 - t * 0.2);
-            wordmark.style.transform = `scale(${1 - t * 0.035}) translateY(${-t * 12}px)`;
-            wordmark.classList.remove('hidden');
-            if (currentPanel >= 0) showPanel(-1);
-        } else {
-            wordmark.classList.add('hidden');
-            wordmark.style.opacity   = '';
-            wordmark.style.transform = '';
-            const panelVh = scrolledVh - WORDMARK_VH;
-            const index   = Math.min(Math.floor(panelVh / PANEL_VH), PANEL_COUNT - 1);
-            showPanel(index);
-        }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    addEventListener('scroll', updateProgress, { passive: true });
+    addEventListener('resize', updateProgress);
+    updateProgress();
 
     // ── Reveal on scroll (below fold) ────────────────────────────────
     const revealObserver = new IntersectionObserver((entries) => {
@@ -558,32 +466,10 @@
     }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
-    // ── 3D Torus Knot — hero ─────────────────────────────────────────
-    (function() {
-        const canvas = document.getElementById('loop-canvas');
-        if (!canvas || typeof THREE === 'undefined') return;
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        const scene  = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-        camera.position.set(0, 0, 5.5);
-        const geo  = new THREE.TorusKnotGeometry(1.4, 0.36, 180, 20, 2, 3);
-        const knot = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8b0000, roughness: 0.45, metalness: 0.7, emissive: 0x1a0000, emissiveIntensity: 0.4 }));
-        scene.add(knot);
-        scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xfdf1e0, wireframe: true, transparent: true, opacity: 0.04 })));
-        scene.add(new THREE.AmbientLight(0xffffff, 0.25));
-        const kl = new THREE.DirectionalLight(0xffeedd, 1.6); kl.position.set(3,5,4); scene.add(kl);
-        const fl = new THREE.DirectionalLight(0x3b0909, 0.9); fl.position.set(-4,-2,-3); scene.add(fl);
-        const rl = new THREE.PointLight(0xffeedd, 0.6, 15); rl.position.set(0,3,-3); scene.add(rl);
-        function resize() { const w=canvas.clientWidth,h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
-        window.addEventListener('resize', resize); resize();
-        let t=0; (function animate(){ requestAnimationFrame(animate); t+=0.004; knot.rotation.x=t*0.55; knot.rotation.y=t*0.85; renderer.render(scene,camera); })();
-    })();
-
     // ── Möbius Strip — Division AI card ──────────────────────────────
     (function() {
         const canvas = document.getElementById('mini-mobius-canvas');
-        if (!canvas || typeof THREE === 'undefined') return;
+        if (!canvas || typeof THREE === 'undefined' || !AffinityMotion.webgl()) return;
 
         const container = canvas.parentElement;
         const renderer = new THREE.WebGLRenderer({
@@ -808,9 +694,11 @@
             scene.add(halo);
         }
 
+        const advance = AffinityMotion.scene(canvas);
         let t0 = null, prevTs = null;
         function animate(ts) {
             requestAnimationFrame(animate);
+            if (!advance()) return;
             if (!t0) t0 = ts;
             if (!prevTs) prevTs = ts;
             const t = (ts - t0) * 0.001;
@@ -820,8 +708,10 @@
             ribbonMat.uniforms.uTime.value = t;
             ribbonMat.uniforms.uCamPos.value.copy(camera.position);
 
-            root.rotation.x += 0.35 * delta;
-            root.rotation.y += 0.08 * delta;
+            if (!AffinityMotion.reduced()) {
+                root.rotation.x += 0.35 * delta;
+                root.rotation.y += 0.08 * delta;
+            }
 
             camera.position.set(0, 2.2, 6.8);
             camera.lookAt(0, 0, 0);
@@ -855,7 +745,7 @@
     // ── Mini Gaia Globe — Division 02 card ───────────────────────────
     (function(){
         const canvas = document.getElementById('gaia-mini-canvas');
-        if (!canvas || typeof THREE === 'undefined') return;
+        if (!canvas || typeof THREE === 'undefined' || !AffinityMotion.webgl()) return;
         const container = canvas.parentElement;
         function getSize() { return { W: container.offsetWidth || 400, H: container.offsetHeight || 400 }; }
         let { W, H } = getSize();
@@ -892,8 +782,9 @@
         resize();
         new ResizeObserver(resize).observe(container);
         window.addEventListener('resize', resize);
+        const advance = AffinityMotion.scene(canvas);
         const clk = new THREE.Clock(); let ry = 0;
-        (function loop(){ requestAnimationFrame(loop); const dt = clk.getDelta(); ry += dt * .08; core.rotation.y = ry; wire.rotation.y = ry * .65; r1.rotation.y = ry * .25; r2.rotation.y = -ry * .18; rdr.render(sc, cam); })();
+        (function loop(){ requestAnimationFrame(loop); const dt = clk.getDelta(); if (!advance()) return; ry += AffinityMotion.reduced() ? 0 : Math.min(dt,.05) * .08; core.rotation.y = ry; wire.rotation.y = ry * .65; r1.rotation.y = ry * .25; r2.rotation.y = -ry * .18; rdr.render(sc, cam); })();
     })();
     </script>
 </body>

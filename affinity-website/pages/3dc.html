@@ -290,18 +290,19 @@ body{background:var(--ink);color:var(--white);font-family:"Inter",sans-serif;fon
 }
 </style>
 <link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/showcase.css">
+<script src="/js/showcase.js"></script>
 </head>
-<body>
+<body class="showcase showcase-scan">
 
 <!-- ===== SHARED SITE HEADER · keep identical on every page (styled by /css/header.css) ===== -->
 <nav class="site-nav" id="nav" aria-label="Main navigation">
   <a class="brand" href="/index.html">AFFINITY</a>
   <div class="nav-links">
     <a href="/pages/ai.html">AI</a>
-    <span aria-hidden="true">·</span>
     <a href="/pages/gaia.html">GAIA</a>
-    <span aria-hidden="true">·</span>
-    <a href="/pages/3dc.html">3DC</a>
+    <a href="/pages/3dc.html" aria-current="page">3DC</a>
+    <a href="https://studio.affinity-us.com">STUDIO</a>
   </div>
 </nav>
 
@@ -352,29 +353,33 @@ body{background:var(--ink);color:var(--white);font-family:"Inter",sans-serif;fon
   <div class="p-tag">An AI tool that takes 3D point cloud scans and automatically labels every point — turning a dumb cloud into a structured, intelligent model.</div>
 </div>
 
-<!-- §3 THE PROBLEM -->
-<section class="airgap" id="section-problem">
-  <canvas id="raw-canvas"></canvas>
-  <div class="airgap-grid"></div>
-  <div class="airgap-over">
+<section class="scan-comparison showcase-shell" aria-label="Point cloud comparison">
+  <div class="scan-explanations">
+    <section id="section-problem"><div class="airgap-over">
     <h2 class="airgap-h rv">A raw scan is dumb.<br><em>3DC makes it think.</em></h2>
     <p class="airgap-sub rv">A 3D scan is just millions of points in space — a colourless, structureless cloud. You can look at it, but nothing in the scan knows what it's looking at: a wall, a desk, the floor. 3DC adds that missing intelligence, labelling every point so the geometry finally means something.</p>
+  </div></section>
+    <section id="section-seg"><div class="rag-text rv">
+      <div class="rag-label">Instance Segmentation</div></section>
   </div>
-</section>
-
-<!-- §4 INSTANCE SEGMENTATION -->
-<section class="rag" id="section-seg">
-  <div class="rag-cols">
-    <div class="rag-text rv">
-      <div class="rag-label">Instance Segmentation</div>
-      <h2 class="rag-h">Every object,<br>its own identity.</h2>
-      <p class="rag-body">3DC's core capability is instance segmentation — separating individual objects rather than just classifying surface types. It doesn't only see "furniture"; it sees this chair, that table, and the cabinet beside them as distinct, addressable things. Each object gets its own colour, its own boundary, its own identity — and that distinction is what makes a scan usable.</p>
+  <figure class="scan-demo" data-mode="segmented">
+    <fieldset class="scan-switch">
+      <legend class="visually-hidden">Point cloud appearance</legend>
+      <label><input type="radio" name="scan-mode" value="raw"><span>Raw scan</span></label>
+      <label><input type="radio" name="scan-mode" value="segmented" checked><span>Segmented scan</span></label>
+    </fieldset>
+    <div class="scan-viewport">
+      <canvas id="seg-canvas" aria-label="3D point cloud comparison"></canvas>
     </div>
-    <div class="rag-visual">
-      <canvas id="seg-canvas"></canvas>
-      <div class="seg-cap"><b>6</b> distinct object instances</div>
-    </div>
+    <div class="scan-legend">
+    <div class="lg-title">Classified Surfaces</div>
+    <div class="seg-item"><span class="seg-dot" style="color:#34D399;background:#34D399"></span>Floor</div>
+    <div class="seg-item"><span class="seg-dot" style="color:#60A5FA;background:#60A5FA"></span>Walls</div>
+    <div class="seg-item"><span class="seg-dot" style="color:#FBBF24;background:#FBBF24"></span>Ceiling</div>
+    <div class="seg-item"><span class="seg-dot" style="color:#F472B6;background:#F472B6"></span>Furniture</div>
   </div>
+    <figcaption class="seg-cap"><b>6</b> distinct object instances</figcaption>
+  </figure>
 </section>
 
 <!-- §5 CAPABILITY STRIP -->
@@ -472,17 +477,17 @@ body{background:var(--ink);color:var(--white);font-family:"Inter",sans-serif;fon
     <p class="modal-sub">Contribute your Matterport E57 point-cloud scans to the community collection. Donors get early access to 3Deconstructor at release.</p>
     <form class="form-grid" id="donateForm" novalidate>
       <div class="field-row">
-        <div class="field"><label>Firm / Company *</label><input name="firm" autocomplete="organization" required></div>
-        <div class="field"><label>Contact Name *</label><input name="name" autocomplete="name" required></div>
+        <div class="field"><label for="donation-firm">Firm / Company *</label><input id="donation-firm" name="firm" autocomplete="organization" required></div>
+        <div class="field"><label for="donation-name">Contact Name *</label><input id="donation-name" name="name" autocomplete="name" required></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Email *</label><input name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label>Phone</label><input name="phone" autocomplete="tel"></div>
+        <div class="field"><label for="donation-email">Email *</label><input id="donation-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="donation-phone">Phone</label><input id="donation-phone" name="phone" autocomplete="tel"></div>
       </div>
-      <div class="field"><label>Notes</label><textarea name="notes" placeholder="Anything we should know about these scans?"></textarea></div>
+      <div class="field"><label for="donation-notes">Notes</label><textarea id="donation-notes" name="notes" placeholder="Anything we should know about these scans?"></textarea></div>
       <div class="field">
         <label>E57 Scan Files *</label>
-        <div class="dropzone" id="dropzone"><p>Drop <b>.e57</b> files here or <b>browse</b></p></div>
+        <button type="button" class="dropzone" id="dropzone">Drop <b>.e57</b> files here or <b>browse</b></button>
         <input type="file" id="fileInput" accept=".e57" multiple hidden>
         <div class="file-list" id="fileList"></div>
       </div>
@@ -496,6 +501,7 @@ body{background:var(--ink);color:var(--white);font-family:"Inter",sans-serif;fon
 
 <script>
 /* ══ COLOURS ═══════════════════════════════════════════════════ */
+if (typeof THREE !== "undefined" && AffinityMotion.webgl()) {
 const C = {
   floor:    new THREE.Color(0x34D399),
   wall:     new THREE.Color(0x60A5FA),
@@ -523,18 +529,6 @@ function buildRoom(){
   };
   boxShell(-1.0,-0.4,1.0,0.9,0.9);
   boxShell(1.2,0.6,0.7,0.7,1.1);
-  return a;
-}
-
-// §3 — a RAW, unlabelled, monochrome cloud (the "dumb" scan)
-function buildRaw(){
-  const a={pts:[],cols:[]},n=5200;
-  for(let i=0;i<n;i++){
-    const x=(Math.random()-0.5)*7, y=(Math.random()-0.5)*4, z=(Math.random()-0.5)*5;
-    a.pts.push(x,y,z);
-    const g=0.34+Math.random()*0.22;          // dull grey, slight noise
-    a.cols.push(g,g+0.02,g);
-  }
   return a;
 }
 
@@ -596,7 +590,7 @@ function spinCloud(canvasEl, data, opts){
   const container=canvasEl.parentElement;
   let W=container.offsetWidth||innerWidth, H=container.offsetHeight||innerHeight;
   const rdr=new THREE.WebGLRenderer({canvas:canvasEl,antialias:true,alpha:true});
-  rdr.setSize(W,H);rdr.setPixelRatio(Math.min(devicePixelRatio,2));
+  rdr.setPixelRatio(Math.min(devicePixelRatio,1.5));rdr.setSize(W,H);
   const sc=new THREE.Scene();
   const cam=new THREE.PerspectiveCamera(45,W/H,.1,200);
   cam.position.set(opts.cx||6,opts.cy||1.6,opts.cz||7);
@@ -608,18 +602,24 @@ function spinCloud(canvasEl, data, opts){
   const cloud=new THREE.Points(geo,mat);sc.add(cloud);
   let mx=0,my=0;
   document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
+  const advance=AffinityMotion.scene(canvasEl);
   const clk=new THREE.Clock();let ry=opts.ry0||0,px=0,py=0;
   (function loop(){
     requestAnimationFrame(loop);
-    const dt=clk.getDelta();
-    ry+=dt*(opts.spin||0.16);
-    px+=(-my*.08-px)*.02;py+=(mx*.08-py)*.02;
+    const dt=Math.min(clk.getDelta(),.05);
+    if(!advance())return;
+    ry+=AffinityMotion.reduced()?0:dt*(opts.spin??.16);
+    if(!AffinityMotion.reduced()&&opts.pointer!==false){px+=(-my*.08-px)*.02;py+=(mx*.08-py)*.02;}
     cloud.rotation.y=ry+py*.3;
     cloud.rotation.x=(opts.tilt!==undefined?opts.tilt:0.12)+px*.12;
     rdr.render(sc,cam);
   })();
   window.addEventListener('resize',()=>{W=container.offsetWidth||innerWidth;H=container.offsetHeight||innerHeight;cam.aspect=W/H;cam.updateProjectionMatrix();rdr.setSize(W,H);});
-  return mat;
+  return { mat, setColors(colors){
+    geo.attributes.color.array.set(colors);
+    geo.attributes.color.needsUpdate=true;
+    advance.invalidate();
+  }};
 }
 function fadeIn(mat,to){mat.opacity=to;}  // cloud shows at full opacity as soon as it renders
 function onView(el,cb){let done=false;const io=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!done){done=true;cb();}},{threshold:.12});io.observe(el);}
@@ -628,39 +628,39 @@ function onView(el,cb){let done=false;const io=new IntersectionObserver(es=>{if(
 if(typeof THREE!=='undefined'){
   // §1 HERO — room
   (function(){
-    const mat=spinCloud(document.getElementById('hero-canvas'),buildRoom(),{cx:6.2,cy:1.8,cz:6.2,size:0.05,spin:0.16});
+    const {mat}=spinCloud(document.getElementById('hero-canvas'),buildRoom(),{cx:6.2,cy:1.8,cz:6.2,size:0.05,spin:0.16});
     mat.opacity=0.92;  // entrance handled by CSS; cloud shows as soon as it renders
-    // Scans Donated: honest reflection of the real count of donated scans.
-    // Leaves the static 0 if the count can't be fetched (URL matches
-    // DONATE_API in the donate-scans script below).
-    const out=document.getElementById('scanCount');
-    const countUp=t=>{const cs={v:0};anime({targets:cs,v:t,duration:1900,delay:700,easing:'easeOutExpo',round:1,update:()=>{out.textContent=cs.v;}});};
-    if(out){
-      fetch('https://affinity-donate.affinityai.workers.dev/api/donate/count')
-        .then(r=>r.ok?r.json():null)
-        .then(d=>countUp((d&&typeof d.count==='number')?d.count:0))
-        .catch(()=>{});
-    }
   })();
 
-  // §3 PROBLEM — raw grey cloud
-  onView(document.getElementById('section-problem'),function(){
-    const mat=spinCloud(document.getElementById('raw-canvas'),buildRaw(),{cx:5,cy:0.5,cz:6,size:0.028,spin:0.05,tilt:0.05});
-    fadeIn(mat,0.55,1600);
-  });
-
-  // §4 INSTANCE SEGMENTATION — distinct objects
   onView(document.getElementById('seg-canvas'),function(){
-    const mat=spinCloud(document.getElementById('seg-canvas'),buildInstances(),{cx:0,cy:1.2,cz:7.5,ly:0.2,size:0.05,spin:0.26});
-    fadeIn(mat,0.95,1400);
+    const canvas=document.getElementById('seg-canvas');
+    const viewer=canvas.closest('.scan-demo');
+    const instances=buildInstances();
+    const raw=instances.cols.map((_, index) => .48 + .16 * Math.sin(Math.floor(index/3) * 2.399));
+    const cloud=spinCloud(canvas,instances,{cx:4,cy:2,cz:10,ly:.15,size:.055,spin:0,pointer:false,ry0:.32});
+    cloud.mat.opacity=.95;
+    function selectMode(){
+      const mode=viewer.querySelector('input:checked').value;
+      viewer.dataset.mode=mode;
+      cloud.setColors(mode==='raw'?raw:instances.cols);
+    }
+    viewer.addEventListener('change',selectMode);
+    selectMode();
   });
 
   // §7 CONTACT — BIM wireframe model
   onView(document.getElementById('contact-canvas'),function(){
-    const mat=spinCloud(document.getElementById('contact-canvas'),buildBIM(),{cx:5.5,cy:2.4,cz:5.5,size:0.04,spin:0.2,tilt:0.18});
+    const {mat}=spinCloud(document.getElementById('contact-canvas'),buildBIM(),{cx:5.5,cy:2.4,cz:5.5,size:0.04,spin:0.2,tilt:0.18});
     fadeIn(mat,0.9,1400);
   });
 }
+
+}
+
+fetch('https://affinity-donate.affinityai.workers.dev/api/donate/count')
+  .then(response=>response.ok?response.json():null)
+  .then(data=>{if(typeof data?.count==='number')document.getElementById('scanCount').textContent=data.count;})
+  .catch(()=>{});
 
 /* ══ SCROLL REVEALS ════════════════════════════════════════════ */
 const ro=new IntersectionObserver(entries=>{
@@ -695,19 +695,50 @@ document.querySelectorAll('.rv,.rv-r').forEach(el=>ro.observe(el));
   if(!modal||!openBtn)return;
   let files=[];
 
-  const openModal =()=>{modal.classList.add('open');modal.setAttribute('aria-hidden','false');};
-  const closeModal=()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true');};
+  const openModal =()=>{
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    closeBtn.focus();
+  };
+  const closeModal=()=>{
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+    openBtn.focus();
+  };
   openBtn.addEventListener('click',openModal);
   closeBtn.addEventListener('click',closeModal);
   modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal();});
+  modal.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){
+      closeModal();
+      return;
+    }
+    if(event.key!=='Tab')return;
+    const controls=[...modal.querySelectorAll('button:not([disabled]),input:not([hidden]):not([disabled]),textarea:not([disabled])')];
+    const first=controls[0];
+    const last=controls.at(-1);
+    if(event.shiftKey&&document.activeElement===first){
+      event.preventDefault();
+      last.focus();
+    }else if(!event.shiftKey&&document.activeElement===last){
+      event.preventDefault();
+      first.focus();
+    }
+  });
 
   const setStatus=(msg,kind)=>{statusEl.textContent=msg||'';statusEl.className='form-status'+(kind?' '+kind:'');};
   function renderFiles(){
     fileList.innerHTML='';
     files.forEach((f,i)=>{
       const row=document.createElement('div');row.className='file-item';
-      row.innerHTML='<span>'+f.name+' · '+(f.size/1048576).toFixed(1)+' MB</span><span class="rm" data-i="'+i+'">remove</span>';
+      const label=document.createElement('span');
+      label.textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';
+      const remove=document.createElement('button');
+      remove.type='button';
+      remove.className='rm';
+      remove.dataset.i=i;
+      remove.textContent='Remove';
+      row.append(label,remove);
       fileList.appendChild(row);
     });
   }
@@ -739,7 +770,7 @@ document.querySelectorAll('.rv,.rv-r').forEach(el=>ro.observe(el));
 
   form.addEventListener('submit',async e=>{
     e.preventDefault();
-    if(!form.firm.value.trim()||!form.name.value.trim()||!form.email.value.trim()){setStatus('Please fill in firm, name, and email.','err');return;}
+    if(!form.elements.firm.value.trim()||!form.elements.name.value.trim()||!form.elements.email.value.trim()){setStatus('Please fill in firm, name, and email.','err');return;}
     if(!document.getElementById('consent').checked){setStatus('Please confirm you have the right to donate these scans.','err');return;}
     if(!files.length){setStatus('Please add at least one .e57 file.','err');return;}
     const MAX_BYTES=50*1024*1024*1024;
@@ -747,7 +778,7 @@ document.querySelectorAll('.rv,.rv-r').forEach(el=>ro.observe(el));
     if(tooBig){setStatus(tooBig.name+' is over the 50 GB per-file limit.','err');return;}
     if(DONATE_API.includes('YOUR-WORKER')){setStatus('Backend not configured yet — set DONATE_API to your Worker URL.','err');return;}
 
-    const meta={firm:form.firm.value.trim(),name:form.name.value.trim(),email:form.email.value.trim(),phone:form.phone.value.trim(),notes:form.notes.value.trim(),
+    const meta={firm:form.elements.firm.value.trim(),name:form.elements.name.value.trim(),email:form.elements.email.value.trim(),phone:form.elements.phone.value.trim(),notes:form.elements.notes.value.trim(),
       files:files.map(f=>({name:f.name,size:f.size}))};
     submitBtn.disabled=true;progWrap.classList.add('show');progFill.style.width='0%';setStatus('Preparing upload…');
     try{

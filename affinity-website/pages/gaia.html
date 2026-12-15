@@ -249,18 +249,19 @@ body{background:var(--ink);color:var(--white);font-family:"Inter",sans-serif;fon
 .rv-r{opacity:0;transform:translateX(16px)}
 </style>
 <link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/showcase.css">
+<script src="/js/showcase.js"></script>
 </head>
-<body>
+<body class="showcase showcase-gaia">
 
 <!-- ===== SHARED SITE HEADER · keep identical on every page (styled by /css/header.css) ===== -->
 <nav class="site-nav" id="nav" aria-label="Main navigation">
   <a class="brand" href="/index.html">AFFINITY</a>
   <div class="nav-links">
     <a href="/pages/ai.html">AI</a>
-    <span aria-hidden="true">·</span>
-    <a href="/pages/gaia.html">GAIA</a>
-    <span aria-hidden="true">·</span>
+    <a href="/pages/gaia.html" aria-current="page">GAIA</a>
     <a href="/pages/3dc.html">3DC</a>
+    <a href="https://studio.affinity-us.com">STUDIO</a>
   </div>
 </nav>
 
@@ -272,6 +273,14 @@ body{background:var(--ink);color:var(--white);font-family:"Inter",sans-serif;fon
   <div class="hero-text">
     <div class="h-eye" id="gLab">Affinity Gaia</div>
     <h1 class="h-h1" id="gH">Affinity<br>Gaia</h1>
+    <p class="gaia-positioning">AI that lives inside your walls — not a cloud service you rent, but an intelligence you own.</p>
+  </div>
+  </div>
+</section>
+
+<section class="gaia-ownership showcase-shell" aria-label="On-Premise AI">
+  <div class="p-badge">On-Premise AI</div>
+  <p class="p-title">Affinity Gaia</p>
     <div class="hero-services">
       <div class="hero-service" id="srv1">
         <h3>You Own It</h3>
@@ -286,16 +295,7 @@ body{background:var(--ink);color:var(--white);font-family:"Inter",sans-serif;fon
         <p>We improve Gaia over time without ever seeing your documents. What your organization knows stays with your organization — always.</p>
       </div>
     </div>
-  </div>
-  </div>
 </section>
-
-<!-- §2 PRODUCT PANEL -->
-<div class="product rv">
-  <div class="p-badge">On-Premise AI</div>
-  <div class="p-title">Affinity Gaia</div>
-  <div class="p-tag">AI that lives inside your walls — not a cloud service you rent, but an intelligence you own.</div>
-</div>
 
 <!-- §3 AIRGAP — full viewport -->
 <section class="airgap" id="section-airgap">
@@ -464,7 +464,9 @@ function addLights(sc){
    and contained particle field — representing local, air-gapped AI.
 ──────────────────────────────────────────────────────────────── */
 function makeGaia(canvasEl, onReady){
-  let W=innerWidth, H=innerHeight;
+  if (!window.THREE || !AffinityMotion.webgl()) return;
+  const advance=AffinityMotion.scene(canvasEl);
+  let W=canvasEl.parentElement.clientWidth, H=canvasEl.parentElement.clientHeight;
   const rdr=new THREE.WebGLRenderer({canvas:canvasEl,antialias:true,alpha:true});
   rdr.setSize(W,H);rdr.setPixelRatio(Math.min(devicePixelRatio,2));
   rdr.toneMapping=THREE.ACESFilmicToneMapping;rdr.toneMappingExposure=1.1;
@@ -545,8 +547,9 @@ function makeGaia(canvasEl, onReady){
   const clk=new THREE.Clock();let ry=0,px=0,py=0;
   (function loop(){
     requestAnimationFrame(loop);
-    const dt=clk.getDelta();
-    ry+=dt*.09;px+=(-my*.12-px)*.022;py+=(mx*.12-py)*.022;
+    const dt=Math.min(clk.getDelta(),.05);
+    if(!advance())return;
+    if(!AffinityMotion.reduced()){ry+=dt*.09;px+=(-my*.12-px)*.022;py+=(mx*.12-py)*.022;}
     core.rotation.y=ry+py*.4;core.rotation.x=px*.3;
     wire.rotation.y=ry*.65;wire.rotation.x=px*.25;
     ring1.rotation.y=ry*.25;
@@ -558,7 +561,7 @@ function makeGaia(canvasEl, onReady){
   })();
 
   function onResize(){
-    W=innerWidth;H=innerHeight;
+    W=canvasEl.parentElement.clientWidth;H=canvasEl.parentElement.clientHeight;
     cam.aspect=W/H;cam.updateProjectionMatrix();
     rdr.setSize(W,H);
   }
@@ -571,6 +574,11 @@ function makeGaia(canvasEl, onReady){
 makeGaia(
   document.getElementById('hero-canvas'),
   function({core,hI,hO,cL,coreMat}){
+    if (AffinityMotion.reduced() || !window.anime) {
+      core.scale.setScalar(1);
+      hI.material.opacity=1;hO.material.opacity=.55;cL.intensity=5;
+      return;
+    }
     const S={sc:.001,hI:0,hO:0,cI:0};
     const tl=anime.timeline({easing:'easeOutQuart'});
     tl.add({targets:S,sc:1,duration:1500,easing:'easeOutBack(1.1)',update:()=>core.scale.setScalar(S.sc)})
@@ -590,6 +598,11 @@ let gaiaGlobeReady=false;
 makeGaia(
   document.getElementById('gaia-canvas'),
   function({core,hI,hO,cL,coreMat}){
+    if (AffinityMotion.reduced() || !window.anime) {
+      core.scale.setScalar(1);
+      hI.material.opacity=1;hO.material.opacity=.55;cL.intensity=5;
+      return;
+    }
     const S={sc:.001,hI:0,hO:0,cI:0};
     new IntersectionObserver(entries=>{
       if(!entries[0].isIntersecting||gaiaGlobeReady)return;
@@ -611,7 +624,7 @@ makeGaia(
 /* ── CONTACT mini gaia ───────────────────────── */
 (function(){
   const canvas=document.getElementById('contact-canvas');
-  if(!canvas||typeof THREE==='undefined')return;
+  if(!canvas||typeof THREE==='undefined'||!AffinityMotion.webgl())return;
   const container=canvas.parentElement;
   let W=container.offsetWidth||400,H=container.offsetHeight||400;
   canvas.style.position='absolute';canvas.style.inset='0';
@@ -643,7 +656,8 @@ makeGaia(
   sc.add(new THREE.PointLight(0x4488cc,7,14)).position.set(.5,-1,-5);
   window.addEventListener('resize',()=>{W=container.offsetWidth;H=container.offsetHeight;cam.aspect=W/H;cam.updateProjectionMatrix();rdr.setSize(W,H);});
   const clk=new THREE.Clock();let ry=0;
-  (function loop(){requestAnimationFrame(loop);const dt=clk.getDelta();ry+=dt*.08;core.rotation.y=ry;wire.rotation.y=ry*.65;r1.rotation.y=ry*.25;r2.rotation.y=-ry*.18;rdr.render(sc,cam);})();
+  const advance=AffinityMotion.scene(canvas);
+  (function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);if(!advance())return;ry+=AffinityMotion.reduced()?0:dt*.08;core.rotation.y=ry;wire.rotation.y=ry*.65;r1.rotation.y=ry*.25;r2.rotation.y=-ry*.18;rdr.render(sc,cam);})();
 })();
 
 /* ── RAG NODES VISUAL — growing neural network w/ slider ── */
@@ -708,12 +722,12 @@ makeGaia(
   const T0=Date.now();
   (function loop(){
     requestAnimationFrame(loop);
-    const now=Date.now(),t=(now-T0)/1000;
+    const now=Date.now(),t=AffinityMotion.reduced()?0:(now-T0)/1000;
     if(W!==wrap.offsetWidth||H!==wrap.offsetHeight)resize();
     ctx.clearRect(0,0,W,H);
 
     // Auto-advance only once in view
-    if(!dragging&&inView&&progress<100){
+    if(!AffinityMotion.reduced()&&!dragging&&inView&&progress<100){
       progress=Math.min(100,progress+0.35);
       if(slider)slider.value=progress;
     }

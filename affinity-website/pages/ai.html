@@ -695,27 +695,33 @@
             .process-grid { grid-template-columns: 1fr; }
         }
     </style>
+<link rel="stylesheet" href="/css/showcase.css">
+<script src="/js/showcase.js"></script>
 </head>
-<body>
+<body class="showcase showcase-ai">
     <div class="progress-track" aria-hidden="true">
         <span id="scroll-progress"></span>
     </div>
 
     <!-- ===== SHARED SITE HEADER · keep identical on every page (styled by /css/header.css) ===== -->
     <nav class="site-nav" id="nav" aria-label="Main navigation">
-      <a class="brand" href="/index.html">AFFINITY</a>
-      <div class="nav-links">
-        <a href="/pages/ai.html">AI</a>
-        <span aria-hidden="true">·</span>
-        <a href="/pages/gaia.html">GAIA</a>
-        <span aria-hidden="true">·</span>
-        <a href="/pages/3dc.html">3DC</a>
-      </div>
-    </nav>
+  <a class="brand" href="/index.html">AFFINITY</a>
+  <div class="nav-links">
+    <a href="/pages/ai.html" aria-current="page">AI</a>
+    <a href="/pages/gaia.html">GAIA</a>
+    <a href="/pages/3dc.html">3DC</a>
+    <a href="https://studio.affinity-us.com">STUDIO</a>
+  </div>
+</nav>
 
     <main>
         <section class="ai-hero" id="hero">
-            <div class="hero-canvas-layer" aria-hidden="true">
+            <div class="hero-overlay">
+                <h1 class="glitch-target">AFFINITY AI</h1>
+                <p class="hero-blurb">Custom intelligence systems designed to reduce overhead.</p>
+                <a class="cta-button showcase-action" href="mailto:hello@affinityai.co">Start the Conversation →</a>
+            </div>
+            <div class="workflow-scene" aria-hidden="true">
                 <div class="mobius-stage">
                     <canvas id="mobius-canvas" class="ai-loop-canvas"></canvas>
                     <div class="mobius-vignette"></div>
@@ -732,18 +738,15 @@
                     </div>
                 </div>
             </div>
-            <div class="hero-overlay">
-                <h1 class="glitch-target">AFFINITY AI</h1>
-                <p class="hero-blurb">Custom intelligence systems designed to reduce overhead.</p>
-            </div>
-            <div class="scroll-hint" aria-hidden="true"></div>
         </section>
 
         <section class="section section-build" id="process">
             <div class="section-inner">
                 <p class="panel-label">Process</p>
                 <h2 class="section-heading">100x More With 100x Less</h2>
-                <div class="process-grid">
+                <div class="workflow">
+                  <div class="workflow-steps">
+                    <div class="process-grid">
                     <article class="process-card reveal" style="transition-delay: 0s;">
                         <span class="roman">I</span>
                         <h3>Listen First</h3>
@@ -759,6 +762,9 @@
                         <h3>Deliver &amp; Iterate</h3>
                         <p>You get a working system, not a proposal. We deploy, measure, and refine — giving you compounding efficiency gains over time.</p>
                     </article>
+                    </div>
+                  </div>
+
                 </div>
             </div>
         </section>
@@ -898,7 +904,7 @@
         }
 
         function initMobius(canvas) {
-            if (!canvas || !window.THREE) {
+            if (!canvas || !window.THREE || !AffinityMotion.webgl()) {
                 return { updateScale: function noop() {} };
             }
 
@@ -910,7 +916,7 @@
                 alpha: true,
                 powerPreference: 'high-performance'
             });
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
             renderer.setClearColor(0x0a0202, 1);
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1.1;
@@ -1137,8 +1143,10 @@
             let prevTs = null;
             const dtEl = document.getElementById('mobius-dt');
 
+            const advance = AffinityMotion.scene(canvas);
             function animate(ts) {
                 requestAnimationFrame(animate);
+                if (!advance()) return;
                 if (!t0) t0 = ts;
                 if (!prevTs) prevTs = ts;
                 const t = (ts - t0) * 0.001;
@@ -1148,13 +1156,15 @@
                 ribbonMat.uniforms.uTime.value = t;
                 ribbonMat.uniforms.uCamPos.value.copy(camera.position);
 
-                root.rotation.x += 0.35 * delta;
-                root.rotation.y += 0.08 * delta;
+                const step = Number(document.querySelector('.workflow').dataset.step || 0);
+                const ease = AffinityMotion.reduced() ? 1 : Math.min(1, delta * 5 + .03);
+                root.rotation.x += (.5 + step * .38 - root.rotation.x) * ease;
+                root.rotation.y += (-.3 + step * .8 - root.rotation.y) * ease;
 
                 camera.position.set(0, 2.2, 6.8);
                 camera.lookAt(0, 0, 0);
 
-                streamObjs.forEach(function (s, si) {
+                if (!AffinityMotion.reduced()) streamObjs.forEach(function (s, si) {
                     s.phase = (s.phase + s.speed * 0.016) % 1;
                     const u = s.phase * Math.PI * 4;
                     const pt = mobiusPt(u, s.v);
@@ -1273,7 +1283,6 @@
             const body = document.body;
             const hero = document.getElementById('hero');
             const canvas = document.getElementById('mobius-canvas');
-            const heroTitle = document.querySelector('.glitch-target');
 
             if (body) {
                 requestAnimationFrame(function () {
@@ -1284,7 +1293,6 @@
             const mobius = initMobius(canvas);
             initProgressBar();
             initScrollReveal();
-            glitchText(heroTitle);
             initCounters();
 
             function heroProgress() {
