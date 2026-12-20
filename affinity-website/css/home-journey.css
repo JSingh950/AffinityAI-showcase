@@ -3,7 +3,7 @@
   --journey-dark: #2b130e;
   --journey-accent: #ed5944;
   position: relative;
-  height: 510svh;
+  height: 702svh;
   background: var(--journey-dark);
   color: var(--journey-cream);
 }
@@ -51,6 +51,8 @@
 .home-journey__intro {
   position: absolute;
   inset: 67.8% 4% auto;
+  opacity: var(--intro, 1);
+  transform: translateY(calc((var(--intro, 1) - 1) * 1.4rem));
   text-align: center;
 }
 
@@ -85,6 +87,8 @@
 .home-journey__products {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  opacity: var(--arrival, 1);
+  transform: translateY(calc((1 - var(--arrival, 1)) * 1.25rem));
   gap: clamp(.45rem, 2.5vw, 2rem);
   padding-inline: 3%;
 }
@@ -139,14 +143,25 @@
   min-height: 100svh;
 }
 
-@media (max-aspect-ratio: 4/3) {
+@media (max-aspect-ratio: 16/9) {
   .home-journey__stage::before {
     position: absolute;
     z-index: -3;
     inset: -2rem;
     content: "";
-    background: linear-gradient(#2b130ec9, #2b130ed9), url(/assets/showcase/home-single-space-reveal.jpg) center / cover;
-    filter: blur(18px);
+    background:
+      radial-gradient(ellipse at 72% 36%, #ffddba77, transparent 36%),
+      linear-gradient(#713835, #d68d80 24%, #ffbbab 38%, #e88f65 61%, #80392a 77%, #37150f);
+  }
+
+  .home-journey[data-wide] .home-journey__motion {
+    /* Match the feather to the contained 16:9 picture inside the canvas. */
+    --half: 28.125vw;
+    --fade: var(--edge, 0vw);
+    mask-image: linear-gradient(transparent calc(50% - var(--half)),
+      black calc(50% - var(--half) + var(--fade)),
+      black calc(50% + var(--half) - var(--fade)),
+      transparent calc(50% + var(--half)));
   }
 
 }
@@ -155,13 +170,21 @@
   .home-journey__products { padding-inline: 0; }
   .home-journey__products small { display: none; }
   .home-journey__intro p { max-width: 34ch; }
-  .home-journey[data-reveal] .home-journey__products { inset: 34% 4% 25svh; }
+  .home-journey[data-reveal] .home-journey__products {
+    inset: 34% 3% max(5svh, calc(50% - 29vw - 3rem));
+    gap: .32rem;
+  }
+  .home-journey__product-label { padding-inline: .1rem; font-size: clamp(.62rem, 3vw, .86rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html:has(.home-journey) { scroll-behavior: auto; }
 }
 
+.home-journey__plate { opacity: var(--plate, 1); }
+.home-journey__shortcuts, .home-journey__cue { opacity: var(--cue, 1); }
+
+.home-journey:not([data-opening]) .home-journey__intro,
 .home-journey__plate,
 .home-journey__shortcuts,
 .home-journey__cue {
@@ -250,9 +273,9 @@
 
 @media (max-aspect-ratio: 1/1) {
   .showcase-home:has(.home-journey:not([data-past])) .site-nav { padding: 3svh 5vw 0; }
-  .home-journey[data-opening] .home-journey__stage::after {
+  .home-journey__stage::after {
     background: linear-gradient(transparent 55%, #591b11bd);
-    opacity: 1;
+    opacity: max(var(--intro, 1), var(--journey-shade, 0));
   }
   .home-journey__intro { top: 66%; }
   .home-journey h1 { font-size: clamp(1.8rem, 7.5vw, 3.5rem); }
@@ -266,4 +289,40 @@
   .home-journey__intro p { font-size: .875rem; }
   .home-journey__jump { margin-top: 1.5svh; }
   .home-journey__cue { display: none; }
+}
+
+
+.home-journey__choice { display: none; }
+
+@media (max-aspect-ratio: 3/4) {
+  .home-journey[data-reveal] .home-journey__choice {
+    display: block;
+    position: absolute;
+    inset: auto 0 calc(50% + 32vw + 3svh);
+    text-align: center;
+    font: 600 clamp(1.6rem, 7.4vw, 3rem)/1.1 "Inter", sans-serif;
+    letter-spacing: -.025em;
+    text-shadow: 0 2px 18px #57140855;
+    opacity: var(--arrival);
+    transform: translateY(calc((1 - var(--arrival)) * .75rem));
+    pointer-events: none;
+  }
+
+  .home-journey[data-reveal] .home-journey__products {
+    top: calc(50% - 18vw);
+    bottom: calc(50% - 28vw - 5rem);
+  }
+
+  .home-journey[data-reveal] .home-journey__product-label {
+    align-content: start;
+    min-height: 4.6rem;
+    gap: .38rem;
+  }
+
+  .home-journey[data-reveal] .home-journey__products small {
+    display: block;
+    text-wrap: balance;
+    line-height: 1.3;
+    opacity: .85;
+  }
 }

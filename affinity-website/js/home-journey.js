@@ -1,117 +1,163 @@
-const journey = document.querySelector('.home-journey');
-const film = journey.querySelector('video');
-const canvas = journey.querySelector('.home-journey__motion');
-const context = canvas.getContext('2d');
-const intro = journey.querySelector('.home-journey__intro');
-const jump = journey.querySelector('.home-journey__jump');
-const products = journey.querySelector('.home-journey__products');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const framesPerSecond = 24;
-const openingHoldFrames = 5;
-const revealStart = 89 / 95;
-let progress = 0;
-let shownFrame = -1;
-let scheduled = false;
-let lastUpdate = 0;
-let mediaFailed = !context;
-let loadingFilm = false;
-
-function seek() {
-  if (journey.hasAttribute('data-static') || !Number.isFinite(film.duration) || film.seeking) return;
-
-  const lastFrame = Math.round(film.duration * framesPerSecond) - 1;
-  const frame = Math.round(progress * lastFrame);
-  if (frame !== shownFrame) film.currentTime = (frame + .15) / framesPerSecond;
-}
-
-function presentFrame() {
-  if (mediaFailed || reducedMotion.matches || film.seeking || film.readyState < 2) return;
-
-  if (canvas.width !== film.videoWidth || canvas.height !== film.videoHeight) {
-    canvas.width = film.videoWidth;
-    canvas.height = film.videoHeight;
-  }
-  context.drawImage(film, 0, 0);
-  shownFrame = Math.floor(film.currentTime * framesPerSecond + .001);
-  scheduleJourney();
-}
-
-function updateJourney(now = performance.now()) {
-  scheduled = false;
-  const staticView = mediaFailed || reducedMotion.matches;
-  journey.toggleAttribute('data-static', staticView);
-  const bounds = journey.getBoundingClientRect();
-  const travel = Math.max(1, journey.offsetHeight - film.parentElement.offsetHeight);
-  const destination = Math.min(1, Math.max(0, -bounds.top / travel));
-  if (staticView || Math.abs(destination - progress) < .003) {
-    progress = destination;
-    lastUpdate = 0;
-  } else {
-    const elapsed = lastUpdate ? Math.min(48, now - lastUpdate) : 1000 / 60;
-    progress += (destination - progress) * (1 - Math.exp(-elapsed / 78));
-    lastUpdate = now;
-    scheduleJourney();
+(() => {
+  const journey = document.querySelector('.home-journey');
+  const stage = journey.querySelector('.home-journey__stage');
+  const film = journey.querySelector('video');
+  const canvas = journey.querySelector('canvas');
+  const context = canvas.getContext('2d', { alpha: false });
+  const jump = journey.querySelector('.home-journey__jump');
+  const shortcuts = journey.querySelector('.home-journey__shortcuts');
+  const products = journey.querySelector('.home-journey__products');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = t => Math.max(0, Math.min(1, t));
+  function ease(from, to, p) {
+    const t = clamp((p - from) / (to - from));
+    return t * t * (3 - 2 * t);
   }
 
-  const displayed = Math.max(0, shownFrame) / Math.max(1, Math.round(film.duration * framesPerSecond) - 1 || 1);
-  const opening = staticView || shownFrame <= openingHoldFrames;
-  journey.toggleAttribute('data-opening', opening);
-  const reveal = !staticView && displayed >= revealStart;
-  journey.toggleAttribute('data-reveal', reveal);
-  journey.toggleAttribute('data-past', bounds.bottom <= 0);
-  intro.style.visibility = !staticView && displayed > .18 ? 'hidden' : '';
-  jump.hidden = staticView;
-  products.hidden = !staticView && !reveal;
-  film.hidden = staticView;
-  canvas.hidden = staticView || shownFrame < 0;
-  const stageAspect = canvas.parentElement.clientWidth / canvas.parentElement.clientHeight;
-  const filmAspect = 16 / 9;
-  const cover = Math.max(stageAspect / filmAspect, filmAspect / stageAspect);
-  const panOut = stageAspect < 4 / 3 ? Math.max(0, Math.min(1, (displayed - .69) / .24)) : 0;
-  canvas.style.setProperty('--shot-scale', cover + (1 - cover) * panOut * panOut * (3 - 2 * panOut));
-  journey.style.setProperty('--journey-shade', Math.min(1, Math.max(0, (displayed - .035) * 4)));
-  if (!staticView && !loadingFilm) loadFilm();
-  seek();
-}
+  let frames, pending, lastTime, tour;
+  let start, travel, aspect;
+  let progress = 0;
+  let velocity = 0;
+  let shown = -1;
+  let failed = !context;
 
-async function loadFilm() {
-  loadingFilm = true;
-  try {
-    const response = await fetch(film.dataset.source);
-    if (!response.ok) throw new Error('Unable to load the homepage film');
-    const url = URL.createObjectURL(await response.blob());
-    film.src = url;
-    addEventListener('pagehide', event => {
-      if (!event.persisted) URL.revokeObjectURL(url);
-    });
-  } catch {
-    mediaFailed = true;
-    scheduleJourney();
+  function schedule() {
+    if (!pending && !document.hidden) pending = requestAnimationFrame(update);
   }
-}
 
-function scheduleJourney() {
-  if (scheduled) return;
-  scheduled = true;
-  requestAnimationFrame(updateJourney);
-}
+  function measure() {
+    start = journey.getBoundingClientRect().top + scrollY;
+    // Leave a short landing zone so momentum doesn't carry the links away.
+    travel = Math.max(1, journey.offsetHeight - stage.offsetHeight * 1.42);
+    aspect = stage.clientWidth / stage.clientHeight;
+    compose(shown < 0 ? 0 : shown / (frames.length - 1));
+    schedule();
+  }
 
-jump.addEventListener('click', event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  const start = scrollY + journey.getBoundingClientRect().top;
-  const travel = journey.offsetHeight - film.parentElement.offsetHeight;
-  window.scrollTo({ top: start + travel, behavior: 'smooth' });
-});
+  // All overlays follow the last *painted* frame, even when decoding stalls.
+  function compose(p) {
+    const still = !frames;
+    const cover = Math.max(aspect / (16 / 9), (16 / 9) / aspect);
+    // Pull back at a consistent apparent speed. Keep the three plinths
+    // inside the viewport on phones and near-square tablets.
+    const wide = aspect < 16 / 9 ? ease(.65, .965, p) : 0;
+    const scale = cover * Math.pow(Math.min(1, 1.065 / cover), wide);
+    journey.toggleAttribute('data-wide', aspect < 1.65 && p > .62);
+    canvas.style.setProperty('--shot-scale', scale);
+    canvas.style.setProperty('--edge', (14 * ease(.62, .91, p) * Math.max(0, 1 - aspect / 1.65)) + 'vw');
+    journey.style.setProperty('--plate', 1 - ease(0, .023, p));
+    journey.style.setProperty('--intro', 1 - ease(.036, .125, p));
+    journey.style.setProperty('--cue', 1 - ease(.003, .043, p));
+    journey.style.setProperty('--journey-shade', .46 * ease(.03, .15, p) + .54 * ease(.81, .98, p));
+    journey.style.setProperty('--arrival', still ? 1 : ease(.89, .989, p));
+    journey.toggleAttribute('data-opening', p < .125);
+    journey.toggleAttribute('data-reveal', !still && p > .89);
+    shortcuts.inert = p >= .043;
+    products.hidden = !still && p <= .89;
+    products.inert = !still && p < .925;
+    canvas.hidden = still || shown < 0;
+  }
 
-film.addEventListener('loadeddata', presentFrame);
-film.addEventListener('loadedmetadata', seek);
-film.addEventListener('seeked', presentFrame);
-film.addEventListener('error', () => {
-  mediaFailed = true;
-  scheduleJourney();
-});
-addEventListener('scroll', scheduleJourney, { passive: true });
-addEventListener('resize', scheduleJourney);
-reducedMotion.addEventListener('change', scheduleJourney);
-updateJourney();
+  function reset() {
+    frames?.close();
+    frames = null;
+    tour = null;
+    progress = velocity = lastTime = 0;
+    shown = -1;
+    const still = failed || reduced.matches;
+    journey.toggleAttribute('data-static', still);
+    jump.hidden = still;
+    if (!still) {
+      frames = journeyFrames(film, schedule, () => {
+        failed = true;
+        reset();
+      });
+    }
+    measure();
+  }
+
+  // A critically damped response in seconds, independent of display refresh.
+  // Cap speed on large wheel bursts, but let scrollbar jumps settle quickly.
+  function follow(goal, dt) {
+    const gap = goal - progress;
+    const rate = 15;
+    const decay = Math.exp(-rate * dt);
+    const slope = velocity - rate * gap;
+    const step = gap + (slope * dt - gap) * decay;
+    const limit = (.48 + Math.abs(gap) * 2.5) * dt;
+    velocity = (velocity - rate * slope * dt) * decay;
+    if (Math.abs(step) > limit) velocity = Math.sign(step) * limit / dt;
+    progress = clamp(progress + Math.max(-limit, Math.min(limit, step)));
+    if (Math.abs(progress - goal) < .00045 && Math.abs(velocity) < .01) {
+      progress = goal;
+      velocity = 0;
+    }
+  }
+
+  function update(time) {
+    pending = 0;
+    const dt = lastTime ? Math.max(.001, Math.min(.04, (time - lastTime) / 1000)) : 1 / 60;
+    lastTime = time;
+    journey.toggleAttribute('data-past', scrollY >= start + journey.offsetHeight);
+    if (!frames) return;
+    const goal = clamp((scrollY - start) / travel);
+    const available = frames.buffered;
+    if (tour) {
+      // Let the camera's existing ease-in and landing control the tempo.
+      // Wait at the last buffered position instead of skipping missing views.
+      if (available > progress) {
+        progress = Math.min(1, available, progress + dt / 6);
+        window.scrollTo({ top: start + travel * progress, behavior: 'instant' });
+      }
+    } else {
+      follow(Math.min(goal, available), dt);
+    }
+
+    const target = Math.round(progress * (frames.length - 1));
+    if (target !== shown) {
+      const painted = frames.paint(context, target, shown);
+      if (painted !== shown) {
+        shown = painted;
+        compose(shown / (frames.length - 1));
+      }
+    }
+
+    if (tour && progress === 1 && shown === frames.length - 1) {
+      if (tour.keyboard) products.querySelector('a').focus({ preventScroll: true });
+      tour = null;
+    }
+    if (tour ? progress < available : progress !== Math.min(goal, available) || velocity) schedule();
+    else lastTime = 0;
+  }
+
+  function interrupt() {
+    tour = null;
+    schedule();
+  }
+  jump.addEventListener('click', event => {
+    if (!frames || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    velocity = 0;
+    tour = { keyboard: event.detail === 0 };
+    schedule();
+  });
+  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    addEventListener(event, interrupt, { passive: true });
+  }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', measure);
+  document.addEventListener('visibilitychange', () => {
+    lastTime = 0;
+    schedule();
+  });
+  reduced.addEventListener('change', reset);
+  addEventListener('pagehide', () => {
+    cancelAnimationFrame(pending);
+    pending = 0;
+    frames?.close();
+    frames = null;
+    shown = -1;
+  });
+  addEventListener('pageshow', event => { if (event.persisted) reset(); });
+  reset();
+})();
